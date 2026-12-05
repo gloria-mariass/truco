@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class Baralho {
+public class Baralho extends AbstractConjuntoCartas<Baralho> {
 
 	public static Baralho criar() {
 		return criar(new ArrayList<>());
@@ -32,50 +32,11 @@ public class Baralho {
 		return result.encarta(cartas);
 	}
 
-	private List<Carta> cartas;
-
 	private Baralho() {
 	}
 
-	public Optional<List<Carta>> descarta() {
-		return descarta(getCartas());
-	}
-
-	public Optional<List<Carta>> descarta(Carta... cartas) {
-		return descarta(Arrays.asList(cartas));
-	}
-
-	public Optional<List<Carta>> descarta(List<Carta> cartas) {
-		List<Carta> result = Objects.requireNonNull(cartas).stream().filter(carta -> carta != null).collect(Collectors.toList());
-		return getCartas().removeAll(result) ? Optional.ofNullable(result) : Optional.empty();
-	}
-
-	public Optional<Carta> descarta(Optional<Carta> carta) {
-		if (carta.isPresent()) {
-			if (getCartas().remove(carta.get())) {
-				return carta;
-			}
-		}
-		return Optional.empty();
-	}
-
-	public Baralho encarta(Carta... cartas) {
-		return encarta(Arrays.asList(cartas));
-	}
-
-	public Baralho encarta(List<Carta> cartas) {
-		if (cartas != null && !cartas.isEmpty()) {
-			cartas.stream().forEach(carta -> encarta(Optional.of(carta)));
-		}
-		return this;
-	}
-
-	public Baralho encarta(Optional<Carta> carta) {
-		carta.ifPresent(encarta -> {
-			if (getCartas().indexOf(encarta) < 0) {
-				getCartas().add(encarta);
-			}
-		});
+	@Override
+	protected Baralho self() {
 		return this;
 	}
 
@@ -85,13 +46,6 @@ public class Baralho {
 
 	public Optional<Carta> getCarta(Fundo fundo, Optional<Numero> numero, Optional<Naipe> naipe) {
 		return getCartas().stream().filter(carta -> fundo.equals(carta.getFundo()) && numero.equals(carta.getNumero()) && naipe.equals(carta.getNaipe())).findAny();
-	}
-
-	public List<Carta> getCartas() {
-		if (this.cartas == null) {
-			this.cartas = new ArrayList<>();
-		}
-		return this.cartas;
 	}
 
 	public List<Carta> getCartas(Carta... pesquisa) {
@@ -132,7 +86,7 @@ public class Baralho {
 
 	@Override
 	public String toString() {
-		return "Baralho [cartas=" + cartas + "]";
+		return "Baralho [cartas=" + getCartas() + "]";
 	}
 
 }
