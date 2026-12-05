@@ -1,14 +1,11 @@
 package br.frazao.dominio.elementos;
 
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-public enum Fundo {
+public enum Fundo implements CaracteristicaCarta<Fundo> {
 
 	PRETO("Preto", 1), VERMELHO("Vermelho", 2);
 
 	public static Fundo[] valoresOrdenados() {
-		return Stream.of(values()).sorted((n1, n2) -> Integer.compare(n1.getOrdem(), n2.getOrdem())).collect(Collectors.toList()).toArray(new Fundo[Fundo.values().length]);
+		return CaracteristicaCarta.valoresOrdenados(Fundo.class);
 	}
 
 	private String descricao;
@@ -20,10 +17,12 @@ public enum Fundo {
 		this.ordem = ordem;
 	}
 
+	@Override
 	public String getDescricao() {
 		return descricao;
 	}
 
+	@Override
 	public int getOrdem() {
 		return ordem;
 	}

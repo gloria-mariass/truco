@@ -1,14 +1,11 @@
 package br.frazao.dominio.elementos;
 
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-public enum Naipe {
+public enum Naipe implements CaracteristicaCarta<Naipe> {
 
 	COPAS("Copas", 2, '\u2665', "RED"), ESPADAS("Espadas", 3, '\u2660', "BLACK"), OUROS("Ouros", 4, '\u2666', "RED"), PAUS("Paus", 1, '\u2663', "BLACK");
 
 	public static Naipe[] valoresOrdenados() {
-		return Stream.of(values()).sorted((n1, n2) -> Integer.compare(n1.getOrdem(), n2.getOrdem())).collect(Collectors.toList()).toArray(new Naipe[Naipe.values().length]);
+		return CaracteristicaCarta.valoresOrdenados(Naipe.class);
 	}
 
 	private String cor;
@@ -30,20 +27,28 @@ public enum Naipe {
 		return cor;
 	}
 
+	@Override
 	public String getDescricao() {
 		return descricao;
 	}
 
+	/**
+	 * @deprecated use {@code naipe.getAntes()} (vem de {@link Sequencial}).
+	 */
+	@Deprecated
 	public Naipe getNaipeAntes(Naipe naipe) {
-		int posicao = naipe.getOrdem() - 1 <= 0 ? Naipe.values().length : naipe.getOrdem() - 1;
-		return Stream.of(Naipe.values()).filter(n -> n.getOrdem() == posicao).findAny().get();
+		return naipe.getAntes();
 	}
 
+	/**
+	 * @deprecated use {@code naipe.getDepois()} (vem de {@link Sequencial}).
+	 */
+	@Deprecated
 	public Naipe getNaipeDepois(Naipe naipe) {
-		int posicao = naipe.getOrdem() + 1 > Naipe.values().length ? 1 : naipe.getOrdem() + 1;
-		return Stream.of(Naipe.values()).filter(n -> n.getOrdem() == posicao).findAny().get();
+		return naipe.getDepois();
 	}
 
+	@Override
 	public int getOrdem() {
 		return ordem;
 	}
