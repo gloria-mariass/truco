@@ -8,8 +8,16 @@ package br.frazao.dominio.elementos;
  */
 public interface Sequencial<T> {
 
+	/*@ public normal_behavior
+	  @ assignable \nothing;
+	  @ ensures \result != null;
+	  @*/
 	T getAntes();
 
+	/*@ public normal_behavior
+	  @ assignable \nothing;
+	  @ ensures \result != null;
+	  @*/
 	T getDepois();
 
 }

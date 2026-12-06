@@ -10,10 +10,29 @@ import java.util.Optional;
  */
 public interface Encartavel<T> {
 
+	/*@ public normal_behavior
+	  @ requires cartas != null;
+	  @ assignable \everything;
+	  @*/
 	T encarta(Carta... cartas);
 
+	/*@ public normal_behavior
+	  @ requires cartas == null
+	  @       || (\forall int i; 0 <= i && i < cartas.size(); cartas.get(i) != null);
+	  @ assignable \everything;
+	  @ also
+	  @ public exceptional_behavior
+	  @ requires cartas != null
+	  @       && (\exists int i; 0 <= i && i < cartas.size(); cartas.get(i) == null);
+	  @ assignable \everything;
+	  @ signals_only NullPointerException;
+	  @*/
 	T encarta(List<Carta> cartas);
 
+	/*@ public normal_behavior
+	  @ requires carta != null;
+	  @ assignable \everything;
+	  @*/
 	T encarta(Optional<Carta> carta);
 
 }

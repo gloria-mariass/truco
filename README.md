@@ -92,3 +92,16 @@ O diagrama visual do projeto está disponível em [diagrama de classe.png](diagr
 ## Dependências
 
 - Jansi 1.11, declarada no [pom.xml](pom.xml)
+
+## Especificações JML
+
+As classes e os métodos do pacote `br.frazao.dominio.elementos` incluem contratos
+JML para pré-condições, pós-condições, efeitos, invariantes e exceções. Também
+há especificações com quantificadores e de laço. As anotações ficam em
+comentários JML e não alteram a execução normal do programa.
+
+Com o OpenJML instalado, as fontes desse pacote podem ser verificadas com:
+
+```bash
+openjml --esc -sourcepath src/main/java src/main/java/br/frazao/dominio/elementos/*.java
+```

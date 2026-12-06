@@ -9,6 +9,10 @@ import java.util.List;
  */
 public interface ConjuntoCartas<T> extends Encartavel<T>, Descartavel {
 
+	/*@ public normal_behavior
+	  @ assignable \nothing;
+	  @ ensures \result != null;
+	  @*/
 	List<Carta> getCartas();
 
 }

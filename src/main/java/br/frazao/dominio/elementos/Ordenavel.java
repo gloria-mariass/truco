@@ -5,6 +5,9 @@ package br.frazao.dominio.elementos;
  */
 public interface Ordenavel {
 
+	/*@ public normal_behavior
+	  @ assignable \nothing;
+	  @*/
 	int getOrdem();
 
 }

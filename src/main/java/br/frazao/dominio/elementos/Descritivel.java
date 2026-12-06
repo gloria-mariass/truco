@@ -5,6 +5,10 @@ package br.frazao.dominio.elementos;
  */
 public interface Descritivel {
 
+	/*@ public normal_behavior
+	  @ assignable \nothing;
+	  @ ensures \result != null;
+	  @*/
 	String getDescricao();
 
 }
