@@ -155,23 +155,17 @@ inalcançáveis que essa opção ainda aponta ficam dentro das especificações 
 biblioteca Java (por exemplo, o caso de exceção de `Arrays.asList`), não no
 código do projeto.
 
-### Teste de execução
+### Passos futuros
 
-Os métodos fora da prova automática são exercitados por um teste de execução,
-[TesteExecucao.java](src/test/java/TesteExecucao.java), que confere na prática o
-que as especificações prometem (sem cartas duplicadas, `NullPointerException`
-para `null`, baralho vazio devolvendo `Optional.empty()` etc.):
+Fora do escopo da disciplina, que é a verificação estática com JML:
 
-```bash
-javac -d out $(find src -name "*.java")
-java -cp out TesteExecucao
-```
-
-No PowerShell, o primeiro comando fica:
-
-```powershell
-javac -d out (Get-ChildItem -Recurse src -Filter *.java | ForEach-Object FullName)
-```
-
-O modo de verificação em tempo de execução do OpenJML (`--rac`) foi testado, mas
-a versão 21.0.29 apresenta erro interno ao compilar este projeto.
+- Teste de execução para os 22 métodos fora da prova automática, conferindo na
+  prática cada cláusula da sua especificação (`ensures`, `signals_only`,
+  `assignable`). Daria evidência, não prova.
+- Reescrever com laços os métodos que usam `Stream` e lambdas, para que o
+  OpenJML consiga prová-los.
+- Usar o modo de verificação em tempo de execução do OpenJML (`--rac`). Ele foi
+  testado, mas a versão 21.0.29 não consegue compilar este projeto: apresenta
+  erros internos e não encontra os campos de modelo declarados nas interfaces
+  (`posicao`, `estado`, `conteudo`).
+- Especificar com JML as regras do jogo, além das cartas e do baralho.
