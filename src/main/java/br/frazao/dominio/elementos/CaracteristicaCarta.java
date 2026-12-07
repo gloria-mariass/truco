@@ -18,61 +18,84 @@ public interface CaracteristicaCarta<E extends Enum<E> & CaracteristicaCarta<E>>
 
 	/**
 	 * Devolve os valores do enum ordenados pelo atributo ordem.
+	 * <p>
+	 * Não verificado (excluído da prova com --exclude): usa reflexão ({@code getEnumConstants}).
 	 */
 	/*@ public normal_behavior
-	  @ requires tipo != null && tipo.getEnumConstants() != null;
+	  @ requires tipo != null && tipo.isEnum();
 	  @ assignable \nothing;
-	  @ ensures \result != null;
-	  @ ensures \result.length == tipo.getEnumConstants().length;
+	  @ ensures \result != null && \fresh(\result);
+	  @ ensures (\forall int i; 0 <= i && i < \result.length; \result[i] != null);
 	  @ ensures (\forall int i; 0 <= i && i + 1 < \result.length;
-	  @              \result[i].getOrdem() <= \result[i + 1].getOrdem());
+	  @              \result[i].posicao <= \result[i + 1].posicao);
 	  @*/
 	static <E extends Enum<E> & CaracteristicaCarta<E>> E[] valoresOrdenados(Class<E> tipo) {
-		E[] result = tipo.getEnumConstants().clone();
+		return valoresOrdenados(tipo.getEnumConstants());
+	}
+
+	/**
+	 * Devolve uma cópia de {@code valores} ordenada pelo atributo ordem.
+	 * <p>
+	 * Não verificado (excluído da prova com --exclude): usa {@code Arrays.sort} com {@code Comparator}.
+	 */
+	/*@ public normal_behavior
+	  @ requires (\forall int i; 0 <= i && i < valores.length; valores[i] != null);
+	  @ assignable \nothing;
+	  @ ensures \result != null && \fresh(\result);
+	  @ ensures \result.length == valores.length;
+	  @ ensures (\forall int i; 0 <= i && i < \result.length; \result[i] != null);
+	  @ ensures (\forall int i; 0 <= i && i + 1 < \result.length;
+	  @              \result[i].posicao <= \result[i + 1].posicao);
+	  @*/
+	static <E extends Enum<E> & CaracteristicaCarta<E>> E[] valoresOrdenados(E[] valores) {
+		E[] result = valores.clone();
 		Arrays.sort(result, Comparator.comparingInt(Ordenavel::getOrdem));
 		return result;
 	}
 
-	@SuppressWarnings("unchecked")
-	/*@ public normal_behavior
+	/**
+	 * Não verificado (excluído da prova com --exclude): usa reflexão ({@code getDeclaringClass}) e
+	 * pressupõe ordens 1..N sem buracos.
+	 */
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result != null;
 	  @*/
-	default E getAntes() {
+	@SuppressWarnings("unchecked")
+	default /*@ spec_pure @*/ E getAntes() {
 		E[] valores = valoresOrdenados(((Enum<E>) this).getDeclaringClass());
-		int posicao = getOrdem() - 1 <= 0 ? valores.length : getOrdem() - 1;
+		int posicao = getOrdem() <= 1 ? valores.length : getOrdem() - 1;
 		return porOrdem(valores, posicao);
 	}
 
-	@SuppressWarnings("unchecked")
-	/*@ public normal_behavior
+	/**
+	 * Não verificado (excluído da prova com --exclude): usa reflexão ({@code getDeclaringClass}) e
+	 * pressupõe ordens 1..N sem buracos.
+	 */
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result != null;
 	  @*/
-	default E getDepois() {
+	@SuppressWarnings("unchecked")
+	default /*@ spec_pure @*/ E getDepois() {
 		E[] valores = valoresOrdenados(((Enum<E>) this).getDeclaringClass());
-		int posicao = getOrdem() + 1 > valores.length ? 1 : getOrdem() + 1;
+		int posicao = getOrdem() >= valores.length ? 1 : getOrdem() + 1;
 		return porOrdem(valores, posicao);
 	}
 
 	/*@ public normal_behavior
-	  @ requires valores != null;
 	  @ requires (\forall int i; 0 <= i && i < valores.length; valores[i] != null);
 	  @ requires (\exists int i; 0 <= i && i < valores.length;
-	  @              valores[i].getOrdem() == ordem);
+	  @              valores[i].posicao == ordem);
 	  @ assignable \nothing;
-	  @ ensures \result != null && \result.getOrdem() == ordem;
+	  @ ensures \result != null && \result.posicao == ordem;
 	  @ also
 	  @ public exceptional_behavior
-	  @ requires valores == null;
-	  @ assignable \nothing;
-	  @ signals_only NullPointerException;
-	  @ also
-	  @ public exceptional_behavior
-	  @ requires valores != null
-	  @       && (\forall int i; 0 <= i && i < valores.length; valores[i] != null)
-	  @       && !(\exists int i; 0 <= i && i < valores.length;
-	  @                 valores[i].getOrdem() == ordem);
+	  @ requires (\forall int i; 0 <= i && i < valores.length; valores[i] != null);
+	  @ requires !(\exists int i; 0 <= i && i < valores.length;
+	  @               valores[i].posicao == ordem);
 	  @ assignable \nothing;
 	  @ signals_only IllegalStateException;
 	  @*/
@@ -80,7 +103,7 @@ public interface CaracteristicaCarta<E extends Enum<E> & CaracteristicaCarta<E>>
 		int i = 0;
 		/*@ loop_invariant 0 <= i && i <= valores.length;
 		  @ loop_invariant (\forall int j; 0 <= j && j < i;
-		  @                     valores[j].getOrdem() != ordem);
+		  @                     valores[j].posicao != ordem);
 		  @ decreases valores.length - i;
 		  @*/
 		for (; i < valores.length; i++) {
@@ -88,7 +111,7 @@ public interface CaracteristicaCarta<E extends Enum<E> & CaracteristicaCarta<E>>
 				return valores[i];
 			}
 		}
-		throw new IllegalStateException("Nenhum valor com ordem " + ordem);
+		throw new IllegalStateException("Nenhum valor com a ordem pedida");
 	}
 
 }

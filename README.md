@@ -96,12 +96,82 @@ O diagrama visual do projeto está disponível em [diagrama de classe.png](diagr
 ## Especificações JML
 
 As classes e os métodos do pacote `br.frazao.dominio.elementos` incluem contratos
-JML para pré-condições, pós-condições, efeitos, invariantes e exceções. Também
-há especificações com quantificadores e de laço. As anotações ficam em
-comentários JML e não alteram a execução normal do programa.
+JML para pré-condições, pós-condições, efeitos (`assignable`), invariantes e
+exceções. Também há especificações com quantificadores, campos de modelo e
+especificações de laço. As anotações ficam em comentários JML e não alteram a
+execução normal do programa.
 
-Com o OpenJML instalado, as fontes desse pacote podem ser verificadas com:
+### Verificando com o OpenJML
+
+Com o [OpenJML](https://www.openjml.org/) instalado (testado com a versão 21.0.29)
+e no `PATH`, execute na raiz do projeto:
 
 ```bash
-openjml --esc -sourcepath src/main/java src/main/java/br/frazao/dominio/elementos/*.java
+openjml --esc --check-feasibility=precondition,exit --exclude="br.frazao.dominio.elementos.CaracteristicaCarta.valoresOrdenados,br.frazao.dominio.elementos.CaracteristicaCarta.getAntes,br.frazao.dominio.elementos.CaracteristicaCarta.getDepois" -sourcepath src/main/java src/main/java/br/frazao/dominio/elementos/Encartavel.java src/main/java/br/frazao/dominio/elementos/Descartavel.java src/main/java/br/frazao/dominio/elementos/ConjuntoCartas.java src/main/java/br/frazao/dominio/elementos/AbstractConjuntoCartas.java src/main/java/br/frazao/dominio/elementos/Baralho.java src/main/java/br/frazao/dominio/elementos/CaracteristicaCarta.java src/main/java/br/frazao/dominio/elementos/Carta.java src/main/java/br/frazao/dominio/elementos/Descritivel.java src/main/java/br/frazao/dominio/elementos/Fundo.java src/main/java/br/frazao/dominio/elementos/Naipe.java src/main/java/br/frazao/dominio/elementos/Numero.java src/main/java/br/frazao/dominio/elementos/Ordenavel.java src/main/java/br/frazao/dominio/elementos/Sequencial.java
 ```
+
+Se tudo estiver provado, o comando termina sem imprimir nada (leva pouco mais de
+um minuto). Para ver o resultado de cada método, acrescente `--progress`.
+
+O que cada opção faz:
+
+- `--esc`: verificação estática. Para cada método, o provador (z3) tenta
+  demonstrar, para qualquer entrada que satisfaça o `requires`, que o código
+  cumpre o `ensures`, só altera o que o `assignable` permite, só lança as
+  exceções de `signals_only` e preserva os invariantes.
+- `--check-feasibility=precondition,exit`: confere que a prova não passa "por
+  vazio". `precondition` verifica se as pré-condições e invariantes não são
+  contraditórios; `exit` verifica se o fim de cada método é alcançável. Se o
+  provador assumir fatos contraditórios no meio do método (por exemplo, por uma
+  especificação de biblioteca mal modelada), qualquer coisa depois deles seria
+  "provada" sem garantir nada.
+- `--exclude=...`: deixa de fora da prova os métodos de `CaracteristicaCarta`
+  que usam reflexão (`getEnumConstants`) e `Arrays.sort` com `Comparator`, para
+  os quais o OpenJML não tem especificação. Como são métodos de interface, não
+  podem ser marcados com `skipesc`.
+- `-sourcepath src/main/java`: onde procurar as demais classes usadas.
+- A ordem dos arquivos importa: `Encartavel`, `Descartavel` e `ConjuntoCartas`
+  precisam vir antes de `AbstractConjuntoCartas`. Caso contrário, um bug do
+  OpenJML com interfaces genéricas gera um falso erro de "name clash".
+
+### Resultado
+
+- 55 métodos provados, sem avisos e com caminhos alcançáveis (12 deles são
+  métodos de interface, em que se verifica a boa formação da especificação).
+- 22 métodos fora da prova automática: 18 marcados com `skipesc` no código e 4
+  excluídos pelo `--exclude`.
+
+Cada `skipesc` tem um comentário `// Fora da prova (skipesc): ...` com o motivo.
+Em resumo, são métodos que dependem de recursos da biblioteca Java que o OpenJML
+não consegue verificar: `Stream` e lambdas, `List.remove`/`removeAll`,
+`String.format`, `Object.toString` e `hashCode`, além de `Baralho.getCarta(Carta)`,
+em que o uso de dois `Optional` na mesma prova faz o OpenJML assumir fatos
+contraditórios (o que foi detectado com `--check-feasibility=exit`).
+
+Para inspecionar a viabilidade com mais detalhe (cada `return`, `throw`, desvio
+de `if` e chamada), use
+`--check-feasibility=precondition,exit,return,throw,if,call`. Os pontos
+inalcançáveis que essa opção ainda aponta ficam dentro das especificações da
+biblioteca Java (por exemplo, o caso de exceção de `Arrays.asList`), não no
+código do projeto.
+
+### Teste de execução
+
+Os métodos fora da prova automática são exercitados por um teste de execução,
+[TesteExecucao.java](src/test/java/TesteExecucao.java), que confere na prática o
+que as especificações prometem (sem cartas duplicadas, `NullPointerException`
+para `null`, baralho vazio devolvendo `Optional.empty()` etc.):
+
+```bash
+javac -d out $(find src -name "*.java")
+java -cp out TesteExecucao
+```
+
+No PowerShell, o primeiro comando fica:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse src -Filter *.java | ForEach-Object FullName)
+```
+
+O modo de verificação em tempo de execução do OpenJML (`--rac`) foi testado, mas
+a versão 21.0.29 apresenta erro interno ao compilar este projeto.

@@ -10,29 +10,40 @@ import java.util.Optional;
  */
 public interface Encartavel<T> {
 
+	/** Tudo o que muda quando cartas são encartadas. */
+	//@ public model instance \datagroup conteudo;
+
 	/*@ public normal_behavior
 	  @ requires cartas != null;
-	  @ assignable \everything;
+	  @ assignable conteudo;
+	  @ ensures \result != null;
 	  @*/
 	T encarta(Carta... cartas);
 
 	/*@ public normal_behavior
 	  @ requires cartas == null
 	  @       || (\forall int i; 0 <= i && i < cartas.size(); cartas.get(i) != null);
-	  @ assignable \everything;
+	  @ assignable conteudo;
+	  @ ensures \result != null;
 	  @ also
 	  @ public exceptional_behavior
 	  @ requires cartas != null
 	  @       && (\exists int i; 0 <= i && i < cartas.size(); cartas.get(i) == null);
-	  @ assignable \everything;
+	  @ assignable conteudo;
 	  @ signals_only NullPointerException;
 	  @*/
-	T encarta(List<Carta> cartas);
+	T encarta(/*@ nullable @*/ List<Carta> cartas);
 
 	/*@ public normal_behavior
 	  @ requires carta != null;
-	  @ assignable \everything;
+	  @ assignable conteudo;
+	  @ ensures \result != null;
+	  @ also
+	  @ public exceptional_behavior
+	  @ requires carta == null;
+	  @ assignable \nothing;
+	  @ signals_only NullPointerException;
 	  @*/
-	T encarta(Optional<Carta> carta);
+	T encarta(/*@ nullable @*/ Optional<Carta> carta);
 
 }

@@ -6,6 +6,8 @@ public enum Fundo implements CaracteristicaCarta<Fundo> {
 
 	//@ public invariant descricao != null && ordem > 0;
 	//@ public initially descricao != null && ordem > 0;
+	//@ public represents posicao = ordem;
+	//@ public represents modelString = descricao.chars;
 
 	/*@ public normal_behavior
 	  @ assignable \nothing;
@@ -13,16 +15,16 @@ public enum Fundo implements CaracteristicaCarta<Fundo> {
 	  @ ensures \result.length == values().length;
 	  @*/
 	public static Fundo[] valoresOrdenados() {
-		return CaracteristicaCarta.valoresOrdenados(Fundo.class);
+		return CaracteristicaCarta.valoresOrdenados(values());
 	}
 
-	/*@ spec_public @*/ private String descricao;
+	/*@ spec_public @*/ private String descricao; //@ in modelString;
 
-	/*@ spec_public @*/ private int ordem;
+	/*@ spec_public @*/ private int ordem; //@ in posicao;
 
 	/*@ private normal_behavior
 	  @ requires descricao != null && ordem > 0;
-	  @ assignable this.descricao, this.ordem;
+	  @ assignable \nothing;
 	  @ ensures this.descricao == descricao && this.ordem == ordem;
 	  @*/
 	private Fundo(String descricao, int ordem) {
@@ -30,31 +32,32 @@ public enum Fundo implements CaracteristicaCarta<Fundo> {
 		this.ordem = ordem;
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result == descricao;
 	  @*/
-	/*@ pure @*/
-	public String getDescricao() {
+	@Override
+	public /*@ pure @*/ String getDescricao() {
 		return descricao;
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result == ordem;
 	  @*/
-	/*@ pure @*/
-	public int getOrdem() {
+	@Override
+	public /*@ pure @*/ int getOrdem() {
 		return ordem;
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result != null;
 	  @*/
+	@Override
 	public String toString() {
 		return getDescricao();
 	}

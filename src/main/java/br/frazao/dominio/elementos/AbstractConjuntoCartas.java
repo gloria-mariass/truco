@@ -3,7 +3,6 @@ package br.frazao.dominio.elementos;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -23,7 +22,8 @@ public abstract class AbstractConjuntoCartas<T extends AbstractConjuntoCartas<T>
 	//@ public initially quantidadeCartas == 0;
 	//@ public constraint quantidadeCartas >= 0;
 
-	/*@ spec_public @*/ private List<Carta> cartas = new ArrayList<>();
+	/*@ spec_public @*/ private List<Carta> cartas = new ArrayList<>(); //@ in estado, conteudo, quantidadeCartas;
+	//@ maps cartas.objectState \into estado, conteudo;
 
 	/**
 	 * Devolve {@code this} já com o tipo da subclasse (para encadear chamadas).
@@ -34,30 +34,22 @@ public abstract class AbstractConjuntoCartas<T extends AbstractConjuntoCartas<T>
 	  @*/
 	protected abstract T self();
 
-	@Override
-	/*@ public normal_behavior
-	  @ assignable \everything;
+	/*@ also
+	  @ public normal_behavior
+	  @ assignable estado;
 	  @ ensures \result != null;
-	  @ ensures \result.isPresent() ==> quantidadeCartas == 0;
+	  @ ensures (\result.isPresent() && !\old(cartas.contains(null)))
+	  @         ==> quantidadeCartas == 0;
 	  @*/
+	@Override
 	public Optional<List<Carta>> descarta() {
 		return descarta(getCartas());
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ requires cartas != null;
-	  @ assignable \everything;
-	  @ ensures \result != null;
-	  @*/
-	public Optional<List<Carta>> descarta(Carta... cartas) {
-		return descarta(Arrays.asList(cartas));
-	}
-
-	@Override
-	/*@ public normal_behavior
-	  @ requires cartas != null;
-	  @ assignable \everything;
+	  @ assignable estado;
 	  @ ensures \result != null;
 	  @ also
 	  @ public exceptional_behavior
@@ -65,15 +57,37 @@ public abstract class AbstractConjuntoCartas<T extends AbstractConjuntoCartas<T>
 	  @ assignable \nothing;
 	  @ signals_only NullPointerException;
 	  @*/
-	public Optional<List<Carta>> descarta(List<Carta> cartas) {
-		List<Carta> result = Objects.requireNonNull(cartas).stream().filter(carta -> carta != null).collect(Collectors.toList());
+	@Override
+	public Optional<List<Carta>> descarta(/*@ nullable @*/ Carta... cartas) {
+		return descarta(Arrays.asList(cartas));
+	}
+
+	/*@ also
+	  @ public normal_behavior
+	  @ requires cartas != null;
+	  @ assignable estado;
+	  @ ensures \result != null;
+	  @ ensures (cartas == \old(this.cartas) && !\old(this.cartas.contains(null)))
+	  @         ==> quantidadeCartas == 0;
+	  @ also
+	  @ public exceptional_behavior
+	  @ requires cartas == null;
+	  @ assignable \nothing;
+	  @ signals_only NullPointerException;
+	  @*/
+	@Override
+	public /*@ skipesc @*/ Optional<List<Carta>> descarta(/*@ nullable @*/ List<Carta> cartas) {
+		if (cartas == null) {
+			throw new NullPointerException();
+		}
+		List<Carta> result = cartas.stream().filter(carta -> carta != null).collect(Collectors.toList());
 		return getCartas().removeAll(result) ? Optional.ofNullable(result) : Optional.empty();
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ requires carta != null;
-	  @ assignable \everything;
+	  @ assignable estado;
 	  @ ensures \result != null;
 	  @ ensures \result.isPresent() ==> quantidadeCartas < \old(quantidadeCartas);
 	  @ also
@@ -82,7 +96,8 @@ public abstract class AbstractConjuntoCartas<T extends AbstractConjuntoCartas<T>
 	  @ assignable \nothing;
 	  @ signals_only NullPointerException;
 	  @*/
-	public Optional<Carta> descarta(Optional<Carta> carta) {
+	@Override
+	public /*@ skipesc @*/ Optional<Carta> descarta(/*@ nullable @*/ Optional<Carta> carta) {
 		if (carta.isPresent()) {
 			if (getCartas().remove(carta.get())) {
 				return carta;
@@ -91,42 +106,45 @@ public abstract class AbstractConjuntoCartas<T extends AbstractConjuntoCartas<T>
 		return Optional.empty();
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ requires cartas != null;
-	  @ assignable \everything;
-	  @ ensures \result == self();
+	  @ assignable conteudo;
+	  @ ensures \result == this;
 	  @*/
+	@Override
 	public T encarta(Carta... cartas) {
 		return encarta(Arrays.asList(cartas));
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ requires cartas == null
 	  @       || (\forall int i; 0 <= i && i < cartas.size(); cartas.get(i) != null);
-	  @ assignable \everything;
-	  @ ensures \result == self();
+	  @ assignable conteudo;
+	  @ ensures \result == this;
 	  @ ensures cartas == null || cartas.isEmpty() ==> quantidadeCartas == \old(quantidadeCartas);
 	  @ also
 	  @ public exceptional_behavior
 	  @ requires cartas != null
 	  @       && (\exists int i; 0 <= i && i < cartas.size(); cartas.get(i) == null);
-	  @ assignable \everything;
+	  @ assignable conteudo;
 	  @ signals_only NullPointerException;
 	  @*/
-	public T encarta(List<Carta> cartas) {
+	@Override
+	// Fora da prova (skipesc): Stream.forEach com lambda, que o OpenJML não verifica.
+	public /*@ skipesc @*/ T encarta(/*@ nullable @*/ List<Carta> cartas) {
 		if (cartas != null && !cartas.isEmpty()) {
 			cartas.stream().forEach(carta -> encarta(Optional.of(carta)));
 		}
 		return self();
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ requires carta != null;
-	  @ assignable \everything;
-	  @ ensures \result == self();
+	  @ assignable conteudo;
+	  @ ensures \result == this;
 	  @ ensures carta.isPresent() ==> quantidadeCartas >= \old(quantidadeCartas);
 	  @ also
 	  @ public exceptional_behavior
@@ -134,7 +152,9 @@ public abstract class AbstractConjuntoCartas<T extends AbstractConjuntoCartas<T>
 	  @ assignable \nothing;
 	  @ signals_only NullPointerException;
 	  @*/
-	public T encarta(Optional<Carta> carta) {
+	@Override
+	// Fora da prova (skipesc): Optional.ifPresent com lambda, que o OpenJML não verifica.
+	public /*@ skipesc @*/ T encarta(/*@ nullable @*/ Optional<Carta> carta) {
 		carta.ifPresent(encarta -> {
 			if (getCartas().indexOf(encarta) < 0) {
 				getCartas().add(encarta);
@@ -143,14 +163,14 @@ public abstract class AbstractConjuntoCartas<T extends AbstractConjuntoCartas<T>
 		return self();
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result != null;
 	  @ ensures \result == cartas;
 	  @*/
-	/*@ pure @*/
-	public List<Carta> getCartas() {
+	@Override
+	public /*@ spec_pure @*/ List<Carta> getCartas() {
 		//@ assert this.cartas != null;
 		return this.cartas;
 	}

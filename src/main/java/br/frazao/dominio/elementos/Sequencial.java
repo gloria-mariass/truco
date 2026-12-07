@@ -12,12 +12,12 @@ public interface Sequencial<T> {
 	  @ assignable \nothing;
 	  @ ensures \result != null;
 	  @*/
-	T getAntes();
+	/*@ spec_pure @*/ T getAntes();
 
 	/*@ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result != null;
 	  @*/
-	T getDepois();
+	/*@ spec_pure @*/ T getDepois();
 
 }

@@ -13,6 +13,6 @@ public interface ConjuntoCartas<T> extends Encartavel<T>, Descartavel {
 	  @ assignable \nothing;
 	  @ ensures \result != null;
 	  @*/
-	List<Carta> getCartas();
+	/*@ spec_pure @*/ List<Carta> getCartas();
 
 }

@@ -4,8 +4,10 @@ public enum Naipe implements CaracteristicaCarta<Naipe> {
 
 	COPAS("Copas", 2, '\u2665', "RED"), ESPADAS("Espadas", 3, '\u2660', "BLACK"), OUROS("Ouros", 4, '\u2666', "RED"), PAUS("Paus", 1, '\u2663', "BLACK");
 
-	//@ public invariant descricao != null && ordem > 0 && simbolo != null && cor != null;
-	//@ public initially descricao != null && ordem > 0 && simbolo != null && cor != null;
+	//@ public invariant descricao != null && 0 < ordem && ordem <= 4 && cor != null;
+	//@ public initially descricao != null && 0 < ordem && ordem <= 4 && cor != null;
+	//@ public represents posicao = ordem;
+	//@ public represents modelString = descricao.chars;
 
 	/*@ public normal_behavior
 	  @ assignable \nothing;
@@ -13,24 +15,24 @@ public enum Naipe implements CaracteristicaCarta<Naipe> {
 	  @ ensures \result.length == values().length;
 	  @*/
 	public static Naipe[] valoresOrdenados() {
-		return CaracteristicaCarta.valoresOrdenados(Naipe.class);
+		return CaracteristicaCarta.valoresOrdenados(values());
 	}
 
 	/*@ spec_public @*/ private String cor;
 
-	/*@ spec_public @*/ private String descricao;
+	/*@ spec_public @*/ private String descricao; //@ in modelString;
 
-	/*@ spec_public @*/ private int ordem;
+	/*@ spec_public @*/ private int ordem; //@ in posicao;
 
-	/*@ spec_public @*/ private Character simbolo;
+	/*@ spec_public @*/ private char simbolo;
 
 	/*@ private normal_behavior
-	  @ requires descricao != null && ordem > 0 && simbolo != null && cor != null;
-	  @ assignable this.descricao, this.ordem, this.simbolo, this.cor;
+	  @ requires descricao != null && ordem > 0 && cor != null;
+	  @ assignable \nothing;
 	  @ ensures this.descricao == descricao && this.ordem == ordem
 	  @      && this.simbolo == simbolo && this.cor == cor;
 	  @*/
-	private Naipe(String descricao, int ordem, Character simbolo, String cor) {
+	private Naipe(String descricao, int ordem, char simbolo, String cor) {
 		this.descricao = descricao;
 		this.ordem = ordem;
 		this.simbolo = simbolo;
@@ -41,30 +43,29 @@ public enum Naipe implements CaracteristicaCarta<Naipe> {
 	  @ assignable \nothing;
 	  @ ensures \result == cor;
 	  @*/
-	/*@ pure @*/
-	public String getCor() {
+	public /*@ pure @*/ String getCor() {
 		return cor;
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result == descricao;
 	  @*/
-	/*@ pure @*/
-	public String getDescricao() {
+	@Override
+	public /*@ pure @*/ String getDescricao() {
 		return descricao;
 	}
 
 	/**
 	 * @deprecated use {@code naipe.getAntes()} (vem de {@link Sequencial}).
 	 */
-	@Deprecated
 	/*@ public normal_behavior
 	  @ requires naipe != null;
 	  @ assignable \nothing;
 	  @ ensures \result == naipe.getAntes();
 	  @*/
+	@Deprecated
 	public Naipe getNaipeAntes(Naipe naipe) {
 		return naipe.getAntes();
 	}
@@ -72,23 +73,23 @@ public enum Naipe implements CaracteristicaCarta<Naipe> {
 	/**
 	 * @deprecated use {@code naipe.getDepois()} (vem de {@link Sequencial}).
 	 */
-	@Deprecated
 	/*@ public normal_behavior
 	  @ requires naipe != null;
 	  @ assignable \nothing;
 	  @ ensures \result == naipe.getDepois();
 	  @*/
+	@Deprecated
 	public Naipe getNaipeDepois(Naipe naipe) {
 		return naipe.getDepois();
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result == ordem;
 	  @*/
-	/*@ pure @*/
-	public int getOrdem() {
+	@Override
+	public /*@ pure @*/ int getOrdem() {
 		return ordem;
 	}
 
@@ -96,16 +97,16 @@ public enum Naipe implements CaracteristicaCarta<Naipe> {
 	  @ assignable \nothing;
 	  @ ensures \result == simbolo;
 	  @*/
-	/*@ pure @*/
-	public Character getSimbolo() {
+	public /*@ pure @*/ char getSimbolo() {
 		return simbolo;
 	}
 
-	@Override
-	/*@ public normal_behavior
+	/*@ also
+	  @ public normal_behavior
 	  @ assignable \nothing;
 	  @ ensures \result != null;
 	  @*/
+	@Override
 	public String toString() {
 		return getDescricao();
 	}

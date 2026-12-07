@@ -5,9 +5,12 @@ package br.frazao.dominio.elementos;
  */
 public interface Ordenavel {
 
+	//@ public model instance int posicao;
+
 	/*@ public normal_behavior
 	  @ assignable \nothing;
+	  @ ensures \result == posicao;
 	  @*/
-	int getOrdem();
+	/*@ pure @*/ int getOrdem();
 
 }
